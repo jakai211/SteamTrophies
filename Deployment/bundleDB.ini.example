@@ -1,4 +1,0 @@
-host=localhost
-user=deployment
-password="123"
-database=steamtrophies_deployment
