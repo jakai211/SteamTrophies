@@ -1,0 +1,3 @@
+role=DMZ
+app_dir=/path/to/DMZ
+services=""
