@@ -1,4 +1,0 @@
-host=localhost
-user=deployment
-password="REPLACE_ME"
-database=steamtrophies_deployment

@@ -1,3 +1,0 @@
-role=Steamweb
-app_dir=/path/to/Steamweb
-services="apache2.service"
