@@ -5,6 +5,7 @@ require_once('get_host_info.inc');
 require_once('rabbitMQLib.inc');
 require_once('databaseConnection.php');  // gives us connectDB() that will be used for most of the functions
 require_once('globalCatalog.php');
+require_once('recommendNotify.php');
 
 
 function doLogin($username,$password)
@@ -1205,6 +1206,7 @@ function handleRequest($request)
       $result = doSaveReview($request['sessionId'] ?? '', intval($request['appId'] ?? 0), intval($request['rating'] ?? 0), (string)($request['text'] ?? ''));
       if ($result === true)
       {
+        doNotifyWatchers($request['sessionId'] ?? '', intval($request['appId'] ?? 0));
         return array("success" => true, "message" => "review saved");
       }
       return array("success" => false, "message" => $result);
@@ -1260,6 +1262,11 @@ function handleRequest($request)
         return $result;
       }
       return array("success" => false, "message" => $result);
+
+    case "get_recommendations":
+    case "get_notifications":
+    case "mark_notifications_read":
+      return handleExtras($request);
 
     case "save_game_catalog":
     case "get_global_games_due":
