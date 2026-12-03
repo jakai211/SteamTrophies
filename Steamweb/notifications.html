@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SteamTrophies - Notifications</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="tailwind-config.js"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-page text-text font-sans">
+
+  <nav class="bg-nav border-b border-raised">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center gap-8">
+      <a href="profile.html" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-md bg-raised flex items-center justify-center">
+          <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>
+          </svg>
+        </div>
+        <span class="text-xl font-bold text-white">Steam<span class="text-accent font-normal">Trophies</span></span>
+      </a>
+
+      <div class="flex items-center gap-7 text-text">
+        <a href="profile.html" class="hover:text-white">Home</a>
+        <a href="browse.html" class="hover:text-white">Browse Games</a>
+        <a href="wishlist.html" class="hover:text-white">Wishlist</a>
+        <a href="recommended.html" class="hover:text-white">Recommended</a>
+      </div>
+
+      <div class="ml-auto flex items-center gap-6">
+        <a href="notifications.html" class="relative text-white" title="Notifications">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span id="bellDot" class="hidden absolute -top-2 -right-2 w-5 h-5 rounded-full bg-danger text-white text-xs text-center leading-5"></span>
+        </a>
+
+        <div class="relative">
+          <button onclick="toggleUserMenu()" class="flex items-center gap-2 text-white">
+            <span id="navName">User</span>
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="userMenu" class="hidden absolute right-0 mt-2 w-40 rounded bg-panel border border-raised shadow-xl z-20">
+            <a href="profile.html" class="block px-4 py-2 hover:bg-raised">Profile</a>
+            <form action="logout.php" method="POST">
+              <button type="submit" class="w-full text-left px-4 py-2 text-danger hover:bg-raised">Log out</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-1 w-full max-w-4xl mx-auto px-6 py-12 space-y-6">
+
+    <section class="bg-panel border border-raised rounded-lg p-6 flex items-start justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-white">Notifications</h1>
+        <p class="mt-2 text-sm text-muted">Alerts for games on your wishlist that have the bell turned on.</p>
+      </div>
+      <button onclick="markAllRead()" class="px-4 py-2 rounded bg-raised text-sm text-white hover:bg-accentdk">Mark all as read</button>
+    </section>
+
+    <section id="list" class="space-y-3"></section>
+
+    <section id="emptyBox" class="hidden bg-panel border border-raised rounded-lg p-10 text-center">
+      <p class="text-lg text-white">No notifications yet.</p>
+      <p class="mt-2 text-sm text-muted">Turn on the bell for a game on your wishlist and we will tell you when something happens.</p>
+      <a href="wishlist.html" class="inline-block mt-4 px-5 py-2 rounded bg-accent text-nav font-semibold hover:bg-accent/90">Go to wishlist</a>
+    </section>
+  </main>
+
+  <footer class="border-t border-raised bg-nav">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex justify-between text-sm text-muted">
+      <p>SteamTrophies is a student project powered by the Steam Web API. Not affiliated with Valve Corporation.</p>
+      <div class="flex gap-6">
+        <a href="#" class="hover:text-white">Privacy</a>
+        <a href="#" class="hover:text-white">Status</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="hidden fixed bottom-6 right-6 px-4 py-3 rounded bg-raised border border-accent text-white shadow-xl"></div>
+
+  <script src="bell.js"></script>
+  <script>
+    function gameImage(appId) {
+      return "https://cdn.cloudflare.steamstatic.com/steam/apps/" + appId + "/header.jpg";
+    }
+
+    function esc(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function formatDate(epoch) {
+      return new Date(epoch * 1000).toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric" });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      setTimeout(function () { toast.classList.add("hidden"); }, 2500);
+    }
+
+    function toggleUserMenu() {
+      document.getElementById("userMenu").classList.toggle("hidden");
+    }
+
+    async function loadUser() {
+      const response = await fetch("validateToken.php");
+      const result = await response.json();
+      if (!result.valid) {
+        window.location.href = "login.html";
+        return;
+      }
+      document.getElementById("navName").textContent = result.username;
+    }
+
+    async function loadNotifications() {
+      try {
+        const response = await fetch("notifications.php");
+        const result = await response.json();
+
+        if (!result.success) {
+          showToast(result.message);
+          return;
+        }
+
+        renderList(result.items);
+      } catch (error) {
+        showToast("Could not load notifications right now.");
+      }
+    }
+
+    function renderList(items) {
+      const emptyBox = document.getElementById("emptyBox");
+      if (items.length == 0) {
+        emptyBox.classList.remove("hidden");
+      } else {
+        emptyBox.classList.add("hidden");
+      }
+
+      let html = "";
+      for (const item of items) {
+        let boxClass = "border-raised";
+        let dot = "";
+        if (item.isRead == false) {
+          boxClass = "border-accent/60";
+          dot = '<span class="w-2.5 h-2.5 rounded-full bg-accent"></span>';
+        }
+
+        html += `
+          <a href="game.html?appId=${item.appId}" class="flex items-center gap-5 p-4 rounded-lg bg-panel border ${boxClass} hover:border-accentdk">
+            <img src="${gameImage(item.appId)}" alt="" class="w-32 h-14 rounded object-cover bg-raised" onerror="this.style.visibility='hidden'">
+            <div class="flex-1">
+              <p class="font-semibold text-white">${esc(item.message)}</p>
+              <p class="mt-1 font-mono text-xs text-muted">${formatDate(item.createdAt)}</p>
+            </div>
+            ${dot}
+          </a>`;
+      }
+      document.getElementById("list").innerHTML = html;
+    }
+
+    async function markAllRead() {
+      const response = await fetch("notifications.php", { method: "POST" });
+      const result = await response.json();
+
+      if (result.success) {
+        document.getElementById("bellDot").classList.add("hidden");
+        showToast("All notifications marked as read");
+        loadNotifications();
+      } else {
+        showToast(result.message);
+      }
+    }
+
+    loadUser();
+    loadNotifications();
+  </script>
+</body>
+</html>
