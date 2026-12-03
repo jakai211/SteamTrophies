@@ -74,7 +74,8 @@ if ($type == "login")
         exit();
     }
 
-    echo "Incorrect username or password.";
+    header("Location: login.html?error=login");
+    exit();
 }
 else
 {
