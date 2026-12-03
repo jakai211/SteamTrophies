@@ -45,6 +45,7 @@
 
           <h2 class="text-3xl font-bold text-white">Welcome Back</h2>
           <p class="mt-2 text-muted">Sign in with your SteamTrophies credentials</p>
+          <div id="loginError" class="hidden mt-6 px-4 py-3 rounded border border-danger/40 bg-danger/10 text-danger text-sm"></div>
 
           <label for="loginUsername" class="block mt-7 mb-2 text-sm font-semibold tracking-wider text-muted">USERNAME</label>
           <input id="loginUsername" name="username" type="text" required placeholder="Enter your username"
@@ -228,6 +229,12 @@
     const params = new URLSearchParams(window.location.search);
     if (params.get("registered") == "success") {
       document.getElementById("successBanner").classList.remove("hidden");
+    }
+    // show an error if the login failed
+    if (params.get("error") == "login") {
+     const box = document.getElementById("loginError");
+     box.textContent = "Incorrect username or password. Please try again.";
+     box.classList.remove("hidden");
     }
 //Divya, 2fa code step, after pass is right user gets sent here
      if (params.get("step") == "code") {
