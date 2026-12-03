@@ -18,7 +18,7 @@ function sendMail ($to,$subject,$body)
 	$mail->Host = 'smtp.gmail.com';
 	$mail->SMTPAuth = true;
 	$mail->Username =  "viralsphere9@gmail.com";
-	$mail->Password = "vpybjodyieylpagl";  // rotating password
+	$mail->Password = "fhgyppmdqdrwljuz";  // rotating password
 	$mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
 	$mail->Port = 587;
 	$mail->setFrom("viralsphere9@gmail.com", "SteamTrophies");
