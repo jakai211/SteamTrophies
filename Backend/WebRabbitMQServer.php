@@ -13,6 +13,8 @@ function requestProcessor($request) {
 
     switch ($request['type']) {
         case "login":
+	case "send_2fa_code":	// For 2fa deliverable - Divya
+	case "verify_2fa_code": // For 2fa deliverable - DIvya
         case "register":
         case "validate_session":
         case "link_steam":
@@ -32,6 +34,9 @@ function requestProcessor($request) {
         case "save_review":
         case "delete_review":
         case "get_reviews":
+        case "get_recommendations":
+        case "get_notifications":
+        case "mark_notifications_read":
         case "logout":
             $client = new rabbitMQClient ("databaseRabbitMQ.ini", "databaseServer");
 

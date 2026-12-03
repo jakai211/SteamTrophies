@@ -5,6 +5,7 @@ require_once('get_host_info.inc');
 require_once('rabbitMQLib.inc');
 require_once('databaseConnection.php');  // gives us connectDB() that will be used for most of the functions
 require_once('globalCatalog.php');
+require_once('recommendNotify.php');
 
 
 function doLogin($username,$password)
@@ -19,6 +20,8 @@ function doLogin($username,$password)
     $stmt->bind_param("s", $username);     // using the real $username var into that "?" placeholder as a string ("s").
     $stmt->execute();     // Run it
     $user = $stmt->get_result()->fetch_assoc(); // Grab the result from db and turn the user's data into a list.
+    error_log("Login user found: " . ($user ? "YES" : "NO"));	
+    error_log("Password verified: " . (password_verify($password, $user['password_hash']) ? "YES" : "NO"));	
 
     // check password - also included the username just to make sure
     if ($user && password_verify($password, $user['password_hash'])) //both have to be correct
@@ -62,6 +65,110 @@ function makeSession($username)
     $stmt->execute();//run and save to database
 
     return $token;//return the token so the rest of it can be used
+}
+// adding 2fa for email code login
+//Divya
+
+function pendingLogin($username)
+{
+    $username = trim($username);
+    $mydb = connectDB();
+    $now = time();
+    $stmt = $mydb->prepare("DELETE FROM 2fa WHERE expires_at <= ?");
+    $stmt->bind_param("i", $now);
+    $stmt->execute();
+    $stmt = $mydb->prepare("SELECT id FROM users WHERE username = ?");
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc();
+    if (!$user)
+    {
+     return false;
+    }
+
+    $stmt = $mydb->prepare("DELETE FROM 2fa WHERE user_id = ?");
+    $stmt->bind_param("i", $user['id']);
+    $stmt->execute();
+    $token = bin2hex(random_bytes(32));
+    $expires = $now + 900; // gives the users 15 minutes to finish logging in
+
+    $stmt = $mydb->prepare("INSERT INTO 2fa (token, user_id, expires_at) VALUES (?, ?, ?)");
+    $stmt->bind_param("sii", $token, $user['id'], $expires);
+    $stmt->execute();
+
+    return $token;
+}
+// Divya
+function makeCode($pendingToken)
+{
+    $mydb = connectDB();
+    $now = time();
+
+    $stmt = $mydb->prepare("SELECT c.last_sent_at, u.email FROM 2fa c JOIN users u ON u.id = c.user_id WHERE c.token = ? AND c.expires_at > ?");
+    $stmt->bind_param("si", $pendingToken, $now);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    if (!$row)
+    {
+     return array("success" => false, "message" => "Login expired. Please sign in again.");
+    }
+
+    // adding wait time here so use cannot spam the button for codes
+    $wait = 60 - ($now - (int)$row['last_sent_at']);
+    if ($wait > 0)
+    {
+     return array("success" => false, "message" => "Please wait " . $wait . " seconds before asking for another code.");
+    }
+
+    $code = str_pad((string)random_int(0, 999999), 6, "0", STR_PAD_LEFT); // keeps the leading zeros
+    $codeExpires = $now + 600; // now we make the code last 10 minutes
+
+    $stmt = $mydb->prepare("UPDATE 2fa SET code = ?, code_expires_at = ?, last_sent_at = ?, attempts = 0 WHERE token = ?");
+    $stmt->bind_param("siis", $code, $codeExpires, $now, $pendingToken);
+    $stmt->execute();
+
+    return array("success" => true, "message" => "code made", "code" => $code, "email" => $row['email']);
+}
+//Divya
+function checkCode($pendingToken, $code)
+{
+    $mydb = connectDB();
+    $now = time();
+    // limiting attempts to 5 so user can't just keep guessing
+    $stmt = $mydb->prepare("UPDATE 2fa SET attempts = attempts + 1 WHERE token = ? AND expires_at > ? AND attempts < 5");
+    $stmt->bind_param("si", $pendingToken, $now);
+    $stmt->execute();
+    if ($stmt->affected_rows != 1)
+    {
+     return array("success" => false, "message" => "Too many tries or login expired. Please sign in again.");
+    }
+
+    $stmt = $mydb->prepare("SELECT c.code, c.code_expires_at, u.username FROM 2fa c JOIN users u ON u.id = c.user_id WHERE c.token = ?");
+    $stmt->bind_param("s", $pendingToken);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+
+    if (!$row || $row['code'] === null || (int)$row['code_expires_at'] <= $now)
+    {
+     return array("success" => false, "message" => "That code has expired. Send a new one.");
+    }
+
+    if ($row['code'] !== (string)$code)
+    {
+     return array("success" => false, "message" => "Wrong code.");
+    }
+
+    // deleting it, so the code can only be used one time
+    $stmt = $mydb->prepare("DELETE FROM 2fa WHERE token = ?");
+    $stmt->bind_param("s", $pendingToken);
+    $stmt->execute();
+    if ($stmt->affected_rows != 1)
+    {
+     return array("success" => false, "message" => "That code was already used.");
+    }
+
+    $token = makeSession($row['username']);
+    return array("success" => true, "message" => "login ok", "token" => $token);
 }
 
 // need to create a register function because we have one :/
@@ -978,10 +1085,22 @@ function handleRequest($request)
     case "login":
       if (doLogin($request['username'],$request['password']))
       {
-        $token = makeSession($request['username']);
-        return array("success" => true, "message" => "login ok", "token" => $token);
+	// if the password is right they still need the email code, so calling pendingLogin for now 
+	$pending = pendingLogin($request['username']);
+	if ($pending === false)
+	{
+	 return array("success" => false, "message" => "login failed");
+	}
+	return array("success" => true, "message" => "code needed", "pending" => true, "pendingToken" => $pending);
+        // $token = makeSession($request['username']);
+        //return array("success" => true, "message" => "login ok", "token" => $token);
       }
       return array("success" => false, "message" => "wrong username or password");
+	// adding the new cases for 2fa send and verify
+    case "send_2fa_code":
+      return makeCode($request['pendingToken'] ?? '');
+    case "verify_2fa_code":
+      return checkCode($request['pendingToken'] ?? '', $request['code'] ?? '');
     case "register": //added a case to register
       $result = doRegister( //seperating it instead of putting it all in one if statement now were going to use result to store this
         $request['first_name'] ?? '',
@@ -1087,6 +1206,7 @@ function handleRequest($request)
       $result = doSaveReview($request['sessionId'] ?? '', intval($request['appId'] ?? 0), intval($request['rating'] ?? 0), (string)($request['text'] ?? ''));
       if ($result === true)
       {
+        doNotifyWatchers($request['sessionId'] ?? '', intval($request['appId'] ?? 0));
         return array("success" => true, "message" => "review saved");
       }
       return array("success" => false, "message" => $result);
@@ -1142,6 +1262,11 @@ function handleRequest($request)
         return $result;
       }
       return array("success" => false, "message" => $result);
+
+    case "get_recommendations":
+    case "get_notifications":
+    case "mark_notifications_read":
+      return handleExtras($request);
 
     case "save_game_catalog":
     case "get_global_games_due":
