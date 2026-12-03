@@ -137,9 +137,23 @@ function deploymentRequest($request)
     }
 }
 
-require_once 'path.inc';
-require_once 'get_host_info.inc';
-require_once 'rabbitMQLib.inc';
+require_once __DIR__ . '/command.php';
 
-$server = new rabbitMQServer('deployRabbitMQ.ini', 'testServer');
-$server->process_requests('deploymentRequest');
+$config = rpcConfig(__DIR__ . '/deployRabbitMQ.ini', 'transferProcessor');
+rpcServe($config, $config['QUEUE'], static function ($route) {
+    if (!preg_match('/\Atransfer\.(prod|qa|release)\.(web|backend|dmz)\.(upload|download)\z/', $route, $parts)
+        || ($parts[3] === 'upload' && $parts[1] !== 'prod')) {
+        return null;
+    }
+    return "transfer.$parts[1].$parts[2]";
+}, static function ($request, $route) {
+    [, , $role, $action] = explode('.', $route);
+    $type = $action === 'upload' ? 'upload_bundle' : 'get_bundle';
+    if (($request['type'] ?? null) !== $type || ($request['vm'] ?? null) !== rpcRole($role)) {
+        return ['success' => false, 'message' => 'Transfer does not match its route.'];
+    }
+    if ($action === 'download' && !rpcVersion($request['version'] ?? null)) {
+        return ['success' => false, 'message' => 'Invalid requested version.'];
+    }
+    return deploymentRequest($request);
+});
