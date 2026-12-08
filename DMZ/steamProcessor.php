@@ -9,6 +9,7 @@ chdir(__DIR__);
 require_once('path.inc');
 require_once('get_host_info.inc');
 require_once('rabbitMQLib.inc');
+require_once('log.inc');          // distributed logging: logError()
 require_once('steamConfig.php');   // defines STEAM_API_KEY (this file is NOT pushed to git)
 
 // Sends one GET request to a Steam URL and returns the answer as a PHP array.
@@ -25,6 +26,10 @@ function steamGet($url)
 
     if ($body === false || $code != 200)
     {
+        // never log the full URL: it contains the API key
+        $where = parse_url($url, PHP_URL_HOST) . parse_url($url, PHP_URL_PATH);
+        $why = ($body === false) ? "no answer from Steam" : "HTTP " . $code;
+        logError("DMZ", "Steam request failed (" . $why . "): " . $where, ($code >= 400 && $code < 500) ? "warning" : "error");
         return false;
     }
     $data = json_decode($body, true);
@@ -629,8 +634,10 @@ function requestProcessor($request)
     catch (Throwable $error)
     {
         echo "Request failed: " . $request['type'] . PHP_EOL;
+        logError("DMZ", "Request failed: " . $request['type'] . ": " . $error->getMessage());
         return array("returnCode" => '0', "message" => "Steam request could not be processed");
     }
+    logError("DMZ", "Unknown request type: " . $request['type'], "warning");
     return array("returnCode" => '0', "message" => "Unknown request type");
 }
 

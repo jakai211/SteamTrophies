@@ -11,7 +11,7 @@ require_once('path.inc');
 require_once('get_host_info.inc');
 require_once('rabbitMQLib.inc');
 
-if ($argc < 3)
+if ($argc < 3 && ($argv[1] ?? '') != 'fail')
 {
     echo "Usage: php steamTestClient.php profile|games|achievements <user> [appId]" . PHP_EOL;
     exit();
@@ -19,7 +19,7 @@ if ($argc < 3)
 
 // Build the message array the DMZ expects
 $request = array();
-$request['user'] = $argv[2];
+$request['user'] = $argv[2] ?? '';
 if ($argv[1] == 'profile')
 {
     $request['type'] = 'get_profile';
@@ -44,6 +44,11 @@ else if ($argv[1] == 'price')
     // php steamTestClient.php price <appId> [more appIds]
     $request['type'] = 'get_game_details';
     $request['appIds'] = array_slice($argv, 2);
+}
+else if ($argv[1] == 'fail')
+{
+    // php steamTestClient.php fail   -> the DMZ detects a bad request and logs it to every VM
+    $request['type'] = 'this_request_does_not_exist';
 }
 else
 {
