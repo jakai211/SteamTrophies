@@ -1,0 +1,13 @@
+; Example of /etc/steamtrophies/logRabbitMQ.ini (install-logListener.sh writes it for you).
+; ENVIRONMENT must be dev, qa or prod: it decides which log exchange this VM uses
+; (logs.dev, logs.qa or logs.prod), so Dev errors never reach Prod.
+; BROKER_HOST is the RabbitMQ broker of THIS VM's cluster.
+[logServer]
+ENVIRONMENT = dev
+BROKER_HOST = 100.102.145.49
+BROKER_PORT = 5672
+USER = webber
+PASSWORD = 123
+VHOST = SteamTrophies
+; optional, defaults to /var/log/steamtrophies
+; LOG_DIR = /var/log/steamtrophies
