@@ -2,6 +2,8 @@
 // Ahbab: game prices for the price sync job and the website
 // requests: get_games_due_for_prices, save_game_prices, get_game_prices
 
+require_once('saleNotify.php');
+
 function handleGamePrices($request)
 {
     $mydb = connectDB();
@@ -15,7 +17,10 @@ function handleGamePrices($request)
         case "get_games_due_for_prices":
             return getGamesDueForPrices($mydb, intval($request['limit'] ?? 500));
         case "save_game_prices":
-            return saveGamePrices($mydb, $request['games'] ?? array());
+            $start = time();
+            $result = saveGamePrices($mydb, $request['games'] ?? array());
+            doNotifySales($start); //alerts wishlist users about sales
+            return $result;
         case "get_game_prices":
             return getGamePrices($mydb, $request['appIds'] ?? array());
     }
