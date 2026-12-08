@@ -1,0 +1,11 @@
+[Unit]
+Description=SteamTrophies Deployment Agent
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/php /home/web1/Desktop/deployment/bundleget.php listen
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
