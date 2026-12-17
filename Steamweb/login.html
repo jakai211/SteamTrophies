@@ -9,7 +9,7 @@
   <script src="tailwind-config.js"></script>
 </head>
 <body class="min-h-screen flex flex-col bg-page text-text font-sans"
-      style="background-image: radial-gradient(ellipse at top, #24405a 0%, #1B2838 45%, #141c26 100%);">
+      style="background-image: radial-gradient(ellipse at top, #1B4352 0%, #0E242B 45%, #08171C 100%);">
 
   <header class="text-center pt-12">
     <div class="flex items-center justify-center gap-3">
@@ -81,7 +81,7 @@
           <h2 class="text-3xl font-bold text-white">Create Account</h2>
           <p class="mt-2 text-muted">Join SteamTrophies to track your achievements</p>
 
-          <div class="mt-7 grid grid-cols-2 gap-4">
+          <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="firstName" class="block mb-2 text-sm font-semibold tracking-wider text-muted">FIRST NAME</label>
               <input id="firstName" name="first_name" type="text" required
@@ -161,7 +161,7 @@
   </main>
 
   <footer class="border-t border-raised bg-nav">
-    <div class="max-w-6xl mx-auto px-6 py-6 flex justify-between text-sm text-muted">
+    <div class="max-w-6xl mx-auto px-6 py-6 flex flex-col sm:flex-row gap-3 justify-between text-sm text-muted">
       <p>SteamTrophies is a student project powered by the Steam Web API. Not affiliated with Valve Corporation.</p>
       <div class="flex gap-6">
         <a href="#" class="hover:text-white">Privacy</a>

@@ -11,7 +11,7 @@
 <body class="min-h-screen flex flex-col bg-page text-text font-sans">
 
   <nav class="bg-nav border-b border-raised">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center gap-8">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex flex-wrap items-center gap-3 sm:gap-8">
       <a href="profile.html" class="flex items-center gap-2">
         <div class="w-9 h-9 rounded-md bg-raised flex items-center justify-center">
           <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -21,14 +21,14 @@
         <span class="text-xl font-bold text-white">Steam<span class="text-accent font-normal">Trophies</span></span>
       </a>
 
-      <div class="flex items-center gap-7 text-text">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-7 text-text">
         <a href="index.html" class="hover:text-white">Home</a>
         <a href="browse.html" class="hover:text-white">Browse Games</a>
         <a href="wishlist.html" class="hover:text-white">Wishlist</a>
         <a href="recommended.html" class="hover:text-white">Recommended</a>
       </div>
 
-      <div class="flex-1 max-w-xs relative">
+      <div class="w-full sm:flex-1 sm:max-w-xs relative">
         <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
         <input type="text" placeholder="Search games or trophies..."
                class="w-full pl-9 pr-3 py-2 rounded bg-page border border-raised text-sm text-white placeholder-text/70 focus:outline-none focus:border-accent">
@@ -69,7 +69,7 @@
 
     <div id="linked" class="space-y-7">
 
-      <section class="bg-panel border border-raised rounded-lg p-6 flex items-start gap-6">
+      <section class="bg-panel border border-raised rounded-lg p-6 flex flex-col sm:flex-row items-start gap-6">
         <div class="relative">
           <img id="avatar" src="" alt="" class="w-24 h-24 rounded bg-raised object-cover">
           <span class="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-success border-2 border-panel"></span>
@@ -104,7 +104,7 @@
         </div>
       </section>
 
-      <section class="grid grid-cols-4 gap-5">
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-5">
         <div class="bg-panel border border-raised rounded-lg p-5">
           <div class="flex justify-between">
             <div>
@@ -172,8 +172,8 @@
         <div id="hallOfFame" class="mt-5 flex gap-4 overflow-x-auto scroll-smooth pb-2"></div>
       </section>
 
-      <section class="grid grid-cols-5 gap-5">
-        <div class="col-span-2 bg-panel border border-raised rounded-lg p-6">
+      <section class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <div class="lg:col-span-2 bg-panel border border-raised rounded-lg p-6">
           <div class="flex items-center justify-between">
             <h2 class="font-bold tracking-wide text-white">🏆 RAREST TROPHIES UNLOCKED</h2>
             <a href="#" class="text-sm text-accent hover:text-white">View all</a>
@@ -181,16 +181,16 @@
           <div id="rarestList" class="mt-5 space-y-3"></div>
         </div>
 
-        <div class="col-span-3 bg-panel border border-raised rounded-lg p-6">
+        <div class="lg:col-span-3 bg-panel border border-raised rounded-lg p-6">
           <div class="flex items-center justify-between">
             <h2 class="font-bold tracking-wide text-white">📊 COMPLETION ANALYTICS</h2>
             <span class="font-mono text-sm text-muted">From your last sync</span>
           </div>
 
-          <div class="mt-6 grid grid-cols-3 gap-4 p-5 rounded bg-nav/60 border border-raised">
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 rounded bg-nav/60 border border-raised">
             <div class="flex items-center gap-4">
               <div id="completionRing" class="w-16 h-16 rounded-full flex items-center justify-center"
-                   style="background: conic-gradient(#66C0F4 0%, #2A475E 0%);">
+                   style="background: conic-gradient(#FF8A65 0%, #1B4352 0%);">
                 <div class="w-12 h-12 rounded-full bg-nav flex items-center justify-center text-sm font-bold text-white">
                   <span id="completionRingText">0%</span>
                 </div>
@@ -222,7 +222,7 @@
       </section>
 
       <section class="bg-panel border border-raised rounded-lg p-6">
-        <div class="flex items-center gap-4 pb-5 border-b border-raised">
+        <div class="flex flex-wrap items-center gap-4 pb-5 border-b border-raised">
           <button id="libraryTab" onclick="showLibraryTab('library')" class="flex items-center gap-2 px-4 py-2 rounded bg-raised text-white font-semibold">
             Library <span id="libraryCount" class="px-1.5 rounded bg-nav font-mono text-xs text-muted">0</span>
           </button>
@@ -230,7 +230,7 @@
             Recently Played <span class="px-1.5 rounded bg-nav font-mono text-xs text-muted">Last 2 weeks</span>
           </button>
 
-          <div class="ml-auto flex items-center gap-3 text-sm">
+          <div class="ml-auto flex flex-wrap items-center gap-3 text-sm">
             <input id="libraryFilter" oninput="renderLibrary()" type="text" placeholder="Filter library games..."
                    class="w-56 px-3 py-2 rounded bg-page border border-raised text-white placeholder-text/70 focus:outline-none focus:border-accent">
             <label class="text-muted">Status:</label>
@@ -250,6 +250,7 @@
           </div>
         </div>
 
+        <div class="overflow-x-auto">
         <table class="w-full mt-4 text-left">
           <thead>
             <tr class="bg-nav text-sm font-semibold tracking-wider text-muted">
@@ -261,13 +262,14 @@
           </thead>
           <tbody id="libraryRows"></tbody>
         </table>
+        </div>
         <p id="libraryEmpty" class="hidden py-8 text-center text-muted">No games match your search.</p>
       </section>
     </div>
   </main>
 
   <footer class="border-t border-raised bg-nav">
-    <div class="max-w-7xl mx-auto px-6 py-6 flex justify-between text-sm text-muted">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row gap-3 justify-between text-sm text-muted">
       <p>SteamTrophies is a student project powered by the Steam Web API. Not affiliated with Valve Corporation.</p>
       <div class="flex gap-6">
         <a href="#" class="hover:text-white">Privacy</a>
@@ -276,8 +278,8 @@
     </div>
   </footer>
 
-  <div id="unlinkModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-30" onclick="closeUnlinkModal()">
-    <div class="w-96 bg-panel border border-raised rounded-lg p-6" onclick="event.stopPropagation()">
+  <div id="unlinkModal" class="hidden fixed inset-0 bg-black/60 p-4 flex items-center justify-center z-30" onclick="closeUnlinkModal()">
+    <div class="w-96 max-w-full bg-panel border border-raised rounded-lg p-6" onclick="event.stopPropagation()">
       <h3 class="text-lg font-bold text-white">Unlink Steam?</h3>
       <p class="mt-2 text-sm text-muted">Your SteamTrophies account stays. You can link Steam again later.</p>
       <div class="mt-6 flex justify-end gap-3">
@@ -458,7 +460,7 @@
       document.getElementById("averageCompletion").textContent = average + "%";
       document.getElementById("completionRingText").textContent = Math.round(average) + "%";
       document.getElementById("completionRing").style.background =
-        "conic-gradient(#66C0F4 " + average + "%, #2A475E " + average + "%)";
+        "conic-gradient(#FF8A65 " + average + "%, #1B4352 " + average + "%)";
 
       const perfect = withAchievements.filter(function (g) { return g.unlocked == g.total; }).length;
       document.getElementById("perfectGames").textContent = perfect;

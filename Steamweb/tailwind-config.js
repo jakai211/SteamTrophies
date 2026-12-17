@@ -1,23 +1,23 @@
-// our Tailwind colors and fonts, shared by every page
+// our updated Tailwind colors and fonts, shared by every page
 tailwind.config = {
   theme: {
     extend: {
       colors: {
-        nav: '#171A21',
-        page: '#1B2838',
-        panel: '#1E2D3D',
-        raised: '#2A475E',
-        accent: '#66C0F4',
-        accentdk: '#417A9B',
-        text: '#C7D5E0',
-        muted: '#8F98A0',
+        nav: '#08171C',
+        page: '#0E242B',
+        panel: '#143340',
+        raised: '#1B4352',
+        accent: '#FF8A65',
+        accentdk: '#C2502B',
+        text: '#E6F2F5',
+        muted: '#9DBBC4',
         success: '#A4D007',
-        danger: '#C94A4A',
+        danger: '#FF6B85',
         platinum: '#B9E6FF',
         gold: '#E5B84B',
         silver: '#C0C6CC',
         bronze: '#C97C46',
-        veryrare: '#9B6BDF'
+        veryrare: '#C58BFF'
       },
       fontFamily: {
         sans: ['Inter', 'Arial', 'sans-serif'],
