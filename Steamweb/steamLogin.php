@@ -1,6 +1,11 @@
 <?php
 //sends the user to steams login page
-$site = "http://steamtrophies.com";
+$scheme = "http";
+if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') == "https" || !empty($_SERVER['HTTPS']))
+{
+    $scheme = "https";
+}
+$site = $scheme . "://" . $_SERVER['HTTP_HOST'];
  
 if (empty($_COOKIE['session_token']))
 {

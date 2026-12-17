@@ -4,7 +4,12 @@ require_once('path.inc');
 require_once('get_host_info.inc');
 require_once('rabbitMQLib.inc');
  
-$site = "http://steamtrophies.com";
+$scheme = "http";
+if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') == "https" || !empty($_SERVER['HTTPS']))
+{
+    $scheme = "https";
+}
+$site = $scheme . "://" . $_SERVER['HTTP_HOST'];
  
 if (empty($_COOKIE['session_token']))
 {
