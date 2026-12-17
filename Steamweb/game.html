@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SteamTrophies - Game</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -10,7 +11,7 @@
 <body class="min-h-screen flex flex-col bg-page text-text font-sans">
 
   <nav class="bg-nav border-b border-raised">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center gap-8">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex flex-wrap items-center gap-3 sm:gap-8">
       <a href="profile.html" class="flex items-center gap-2">
         <div class="w-9 h-9 rounded-md bg-raised flex items-center justify-center">
           <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -20,7 +21,7 @@
         <span class="text-xl font-bold text-white">Steam<span class="text-accent font-normal">Trophies</span></span>
       </a>
 
-      <div class="flex items-center gap-7 text-text">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-7 text-text">
         <a href="profile.html" class="hover:text-white">Home</a>
         <a href="browse.html" class="hover:text-white">Browse Games</a>
         <a href="wishlist.html" class="hover:text-white">Wishlist</a>
@@ -51,13 +52,13 @@
       <p class="text-sm text-muted">
         <a href="profile.html" class="text-accent hover:text-white">Profile</a> &gt; <span id="crumbName"></span>
       </p>
-      <h1 id="gameName" class="mt-2 text-4xl font-bold text-white">Loading...</h1>
+      <h1 id="gameName" class="mt-2 text-2xl sm:text-4xl font-bold text-white">Loading...</h1>
     </div>
   </section>
 
   <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-8 space-y-6">
 
-    <section class="bg-panel border border-raised rounded-lg p-6 flex items-center gap-8">
+    <section class="bg-panel border border-raised rounded-lg p-6 flex flex-wrap items-center gap-4 sm:gap-8">
       <div class="flex-1">
         <p class="text-sm font-semibold tracking-wider text-muted">MY PROGRESS</p>
         <div class="mt-2 flex items-center gap-4">
@@ -87,7 +88,7 @@
       </div>
 
       <div id="achievementsPanel" class="mt-5">
-        <div class="flex items-center gap-3 text-sm">
+        <div class="flex flex-wrap items-center gap-3 text-sm">
           <div class="flex gap-1 p-1 rounded bg-page border border-raised">
             <button id="showAll" onclick="setAchFilter('all')" class="px-3 py-1 rounded bg-raised text-white">All</button>
             <button id="showUnlocked" onclick="setAchFilter('unlocked')" class="px-3 py-1 rounded text-muted hover:text-white">Unlocked</button>
@@ -105,7 +106,7 @@
         <p id="achievementEmpty" class="hidden py-8 text-center text-muted"></p>
       </div>
 
-      <div id="reviewsPanel" class="hidden mt-5 grid grid-cols-2 gap-6">
+      <div id="reviewsPanel" class="hidden mt-5 grid grid-cols-1 md:grid-cols-2 gap-6">
 
         <div>
           <h2 class="font-bold tracking-wide text-white">STEAM REVIEWS</h2>
@@ -139,7 +140,7 @@
   </main>
 
   <footer class="border-t border-raised bg-nav">
-    <div class="max-w-7xl mx-auto px-6 py-6 flex justify-between text-sm text-muted">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row gap-3 justify-between text-sm text-muted">
       <p>SteamTrophies is a student project powered by the Steam Web API. Not affiliated with Valve Corporation.</p>
       <div class="flex gap-6">
         <a href="#" class="hover:text-white">Privacy</a>
@@ -148,8 +149,8 @@
     </div>
   </footer>
 
-  <div id="reviewModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-30" onclick="closeReviewModal()">
-    <div class="w-[32rem] bg-panel border border-raised rounded-lg p-6" onclick="event.stopPropagation()">
+  <div id="reviewModal" class="hidden fixed inset-0 bg-black/60 p-4 flex items-center justify-center z-30" onclick="closeReviewModal()">
+    <div class="w-[32rem] max-w-full bg-panel border border-raised rounded-lg p-6" onclick="event.stopPropagation()">
       <h3 class="text-lg font-bold text-white">Your review</h3>
 
       <p class="mt-4 text-sm text-muted">Rating</p>

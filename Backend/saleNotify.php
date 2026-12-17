@@ -1,7 +1,16 @@
 <?php
 //sale alerts for the wishlist
+//also emails the user when the mail setup (sendMail.php) is on this machine
+
 function doNotifySales($since)
 {
+    $canEmail = false;
+    if (file_exists(__DIR__ . '/sendMail.php') && file_exists(__DIR__ . '/vendor/autoload.php'))
+    {
+        require_once(__DIR__ . '/sendMail.php');
+        $canEmail = true;
+    }
+
     $mydb = connectDB();
     $mydb->set_charset("utf8mb4");
 
@@ -34,7 +43,10 @@ function doNotifySales($since)
             $message = $game['name'] . " dropped in price, now " . $price;
         }
 
-        $stmt = $mydb->prepare("SELECT user_id FROM wishlist_items WHERE app_id = ? AND notify = 1");
+        $stmt = $mydb->prepare("SELECT w.user_id, u.email
+                                FROM wishlist_items w
+                                JOIN users u ON u.id = w.user_id
+                                WHERE w.app_id = ? AND w.notify = 1");
         $stmt->bind_param("i", $appId);
         $stmt->execute();
         $watchers = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -56,6 +68,12 @@ function doNotifySales($since)
             $insert->bind_param("iisi", $userId, $appId, $message, $now);
             $insert->execute();
             $count++;
+
+            if ($canEmail && !empty($watcher['email']))
+            {
+                $body = $message . "\n\nOpen SteamTrophies to see your alerts.";
+                sendMail($watcher['email'], "SteamTrophies price alert", $body);
+            }
         }
     }
 

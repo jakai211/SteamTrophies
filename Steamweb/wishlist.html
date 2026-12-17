@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SteamTrophies - Wishlist</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -10,7 +11,7 @@
 <body class="min-h-screen flex flex-col bg-page text-text font-sans">
 
   <nav class="bg-nav border-b border-raised">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center gap-8">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex flex-wrap items-center gap-3 sm:gap-8">
       <a href="profile.html" class="flex items-center gap-2">
         <div class="w-9 h-9 rounded-md bg-raised flex items-center justify-center">
           <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -20,7 +21,7 @@
         <span class="text-xl font-bold text-white">Steam<span class="text-accent font-normal">Trophies</span></span>
       </a>
 
-      <div class="flex items-center gap-7 text-text">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-7 text-text">
         <a href="profile.html" class="hover:text-white">Home</a>
         <a href="browse.html" class="hover:text-white">Browse Games</a>
         <a href="wishlist.html" class="flex items-center gap-2 text-white font-semibold">
@@ -59,7 +60,7 @@
         </div>
       </div>
 
-      <div class="mt-6 pt-6 border-t border-raised grid grid-cols-3 gap-5">
+      <div class="mt-6 pt-6 border-t border-raised grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div class="flex items-center gap-4 p-4 rounded bg-nav/60 border border-raised">
           <div class="w-10 h-10 rounded bg-raised flex items-center justify-center text-accent">🔖</div>
           <div>
@@ -89,14 +90,14 @@
       <p class="text-sm font-semibold text-white">Add a game to your wishlist</p>
       <div class="mt-3 flex items-center gap-4">
         <input id="catalogSearch" onkeydown="catalogKey(event)" type="text" placeholder="Type a game name, like Portal..."
-               class="flex-1 px-4 py-2 rounded bg-page border border-raised text-white placeholder-text/70 focus:outline-none focus:border-accent">
+               class="flex-1 min-w-0 px-4 py-2 rounded bg-page border border-raised text-white placeholder-text/70 focus:outline-none focus:border-accent">
         <button onclick="searchCatalog()" class="px-5 py-2 rounded font-semibold text-white bg-gradient-to-r from-accentdk to-accent hover:opacity-90">Search</button>
       </div>
       <!-- the search results go here -->
       <div id="catalogResults" class="mt-3 space-y-2"></div>
     </section>
 
-    <section class="bg-panel border border-raised rounded-lg p-4 flex items-center gap-4">
+    <section class="bg-panel border border-raised rounded-lg p-4 flex flex-wrap items-center gap-4">
       <input id="search" oninput="renderWishlist()" type="text" placeholder="Search by game title or AppID..."
              class="flex-1 px-4 py-2 rounded bg-page border border-raised text-white placeholder-text/70 focus:outline-none focus:border-accent">
 
@@ -124,7 +125,7 @@
   </main>
 
   <footer class="border-t border-raised bg-nav">
-    <div class="max-w-7xl mx-auto px-6 py-6 flex justify-between text-sm text-muted">
+    <div class="max-w-7xl mx-auto px-6 py-6 flex flex-col sm:flex-row gap-3 justify-between text-sm text-muted">
       <p>SteamTrophies is a student project powered by the Steam Web API. Not affiliated with Valve Corporation.</p>
       <div class="flex gap-6">
         <a href="#" class="hover:text-white">Privacy</a>
@@ -133,8 +134,8 @@
     </div>
   </footer>
 
-  <div id="removeModal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-30" onclick="closeRemoveModal()">
-    <div class="w-96 bg-panel border border-raised rounded-lg p-6" onclick="event.stopPropagation()">
+  <div id="removeModal" class="hidden fixed inset-0 bg-black/60 p-4 flex items-center justify-center z-30" onclick="closeRemoveModal()">
+    <div class="w-96 max-w-full bg-panel border border-raised rounded-lg p-6" onclick="event.stopPropagation()">
       <h3 class="text-lg font-bold text-white">Remove from wishlist?</h3>
       <p id="removeText" class="mt-2 text-sm text-muted"></p>
       <div class="mt-6 flex justify-end gap-3">
