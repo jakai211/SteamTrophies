@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SteamTrophies - Browse Games</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="tailwind-config.js"></script>
@@ -9,7 +10,7 @@
 <body class="min-h-screen flex flex-col bg-page text-text font-sans">
 
   <nav class="bg-nav border-b border-raised">
-    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center gap-8">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex flex-wrap items-center gap-3 sm:gap-8">
       <a href="profile.html" class="flex items-center gap-2">
         <div class="w-9 h-9 rounded-md bg-raised flex items-center justify-center">
           <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -19,7 +20,7 @@
         <span class="text-xl font-bold text-white">Steam<span class="text-accent font-normal">Trophies</span></span>
       </a>
 
-      <div class="flex items-center gap-7 text-text">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-7 text-text">
         <a href="profile.html" class="hover:text-white">Home</a>
         <a href="browse.html" class="text-white font-semibold">Browse Games</a>
         <a href="wishlist.html" class="hover:text-white">Wishlist</a>
@@ -50,7 +51,7 @@
       <p class="mt-2 text-sm text-muted">Search every game in our catalog. Turn on "Only games I own" to see your library.</p>
     </section>
 
-    <section class="bg-panel border border-raised rounded-lg p-4 flex items-center gap-4">
+    <section class="bg-panel border border-raised rounded-lg p-4 flex flex-wrap items-center gap-4">
       <input id="search" onkeydown="searchKey(event)" type="text" placeholder="Search by game name..."
              class="flex-1 px-4 py-2 rounded bg-page border border-raised text-white placeholder-text/70 focus:outline-none focus:border-accent">
       <button onclick="newSearch()" class="px-5 py-2 rounded font-semibold text-white bg-gradient-to-r from-accentdk to-accent hover:opacity-90">Search</button>
@@ -71,7 +72,7 @@
 
     <p id="resultText" class="text-sm text-muted">Loading games...</p>
 
-    <section id="gameGrid" class="grid grid-cols-4 gap-5"></section>
+    <section id="gameGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></section>
 
     <section id="emptyBox" class="hidden bg-panel border border-raised rounded-lg p-10 text-center">
       <p id="emptyText" class="text-lg text-white">No games found.</p>
